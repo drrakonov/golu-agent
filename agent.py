@@ -1,7 +1,8 @@
 import json
-from groq import Groq
+from groq import Groq, RateLimitError
 from tools import run_tests, read_file, list_files, edit_file
 from config import TARGET_REPO
+import time
 
 tools = [
     {
@@ -74,7 +75,8 @@ tools = [
                 "properties": {
                     "file_path": {"type": "string", "description": "absolute path of the target file"},
                     "old_content": {"type": "string", "description": "Old content which you want to replace it with the new content"},
-                    "new_content": {"type": "string", "description": "New content which you want to add into the file"}
+                    "new_content": {"type": "string", "description": "New content which you want to add into the file"},
+                    "replace_all": {"type": "boolean", "description": "If true, replaces all occurrences of old_content in the file. Defaults to false."}
                 },
                 "required": ["file_path", "old_content", "new_content"],
             }
@@ -143,6 +145,10 @@ def run_agent(user_prompt: str):
                 tool_choice="auto",
                 temperature=0,
             )
+        except RateLimitError:
+            print(f"[Step {step}] Rate limit hit, waiting 5s...")
+            time.sleep(5)
+            continue
         except Exception as e:
             return f"Stopped due to API error: {e}"
 

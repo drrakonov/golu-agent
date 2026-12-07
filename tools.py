@@ -232,7 +232,7 @@ def list_files(
 
 
 
-def edit_file(file_path: str, old_content: str, new_content: str) -> dict:
+def edit_file(file_path: str, old_content: str, new_content: str, replace_all: bool = False,) -> dict:
     """Edit an existing non-test file inside SANDBOX_ROOT using exact string replacement."""
     if not old_content:
         return {
@@ -280,13 +280,17 @@ def edit_file(file_path: str, old_content: str, new_content: str) -> dict:
                 "status": "failed",
                 "message": "Error: old_content not found. Read the file and pass verbatim text without line numbers."
             }
-        if count > 1:
+        if count > 1 and not replace_all:
             return {
                 "status": "failed",
                 "message": f"Error: old_content matched {count} times. Include more surrounding lines."
             }
 
-        updated = content.replace(old_content, new_content, 1)
+        updated = (
+            content.replace(old_content, new_content)
+            if replace_all
+            else content.replace(old_content, new_content, 1)
+        )
         target_file.write_text(updated, encoding="utf-8")
 
         return {
